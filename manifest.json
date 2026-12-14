@@ -1,6 +1,6 @@
 {
   "display_information": {
-    "name": "my-slack-agent"
+    "name": "AletheiaBot"
   },
   "features": {
     "agent_view": {
@@ -13,7 +13,7 @@
       "messages_tab_read_only_enabled": false
     },
     "bot_user": {
-      "display_name": "my-slack-agent",
+      "display_name": "AletheiaBot",
       "always_online": true
     },
     "slash_commands": [
