@@ -1,5 +1,6 @@
 import { Agent, MCPServerStreamableHttp, run } from '@openai/agents';
 
+import { DEFAULT_MODEL, modelPreferences } from './models.js';
 import { addEmojiReaction } from './tools/index.js';
 
 const SYSTEM_PROMPT = `\
@@ -53,7 +54,7 @@ export const starterAgent = new Agent({
   name: 'Starter Agent',
   instructions: SYSTEM_PROMPT,
   tools: [addEmojiReaction],
-  model: 'gpt-4.1-mini',
+  model: DEFAULT_MODEL,
 });
 
 /**
@@ -64,6 +65,8 @@ export const starterAgent = new Agent({
  * @returns {Promise<import('@openai/agents').RunResult<any, any>>}
  */
 export async function runAgent(inputItems, deps, signal = undefined) {
+  const agent = starterAgent.clone({ model: modelPreferences.get(deps.userId) });
+
   if (deps.userToken) {
     const mcpServer = new MCPServerStreamableHttp({
       url: SLACK_MCP_URL,
@@ -72,12 +75,12 @@ export async function runAgent(inputItems, deps, signal = undefined) {
 
     try {
       await mcpServer.connect();
-      const agentWithMcp = starterAgent.clone({ mcpServers: [mcpServer] });
+      const agentWithMcp = agent.clone({ mcpServers: [mcpServer] });
       return await run(agentWithMcp, inputItems, { context: deps, maxTurns: MAX_TURNS, signal });
     } finally {
       await mcpServer.close();
     }
   }
 
-  return await run(starterAgent, inputItems, { context: deps, maxTurns: MAX_TURNS, signal });
+  return await run(agent, inputItems, { context: deps, maxTurns: MAX_TURNS, signal });
 }
